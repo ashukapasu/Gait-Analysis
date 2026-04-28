@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gait Analysis System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ═══════════════════════════════════════════════════════
+       HEADER
+       ═══════════════════════════════════════════════════════ -->
+  <header>
+    <div class="header-left">
+      <div class="logo">GAIT<span>Rx</span></div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <div class="status-dot" id="status-dot"></div>
+        <span class="status-text" id="status-text">Connecting...</span>
+      </div>
+      <div id="calib-badge" class="status-badge off" style="
+        font-size:0.68rem; padding:3px 9px; border-radius:10px;
+        background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08);
+        color:#6B8099;">○ Not calibrated</div>
+    </div>
+
+    <div class="header-right">
+      <button class="btn btn-ghost" id="btn-patient" style="padding:5px 12px; font-size:0.75rem;">
+        👤 <span id="header-patient-name">Anonymous</span>
+      </button>
+
+      <!-- Calibration progress bar -->
+      <div id="calib-bar" class="calib-bar">
+        <span>Calibrating</span>
+        <div class="calib-progress"><div class="calib-fill" id="calib-fill"></div></div>
+      </div>
+
+      <button class="btn btn-ghost" id="btn-calib" style="font-size:0.75rem;">
+        ⊕ Calibrate
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN CONTENT
+       ═══════════════════════════════════════════════════════ -->
+  <main>
+
+    <!-- ── Left Panel ─────────────────────────────────────── -->
+    <div class="panel-left">
+
+      <!-- 3D Skeleton -->
+      <div class="skeleton-card">
+        <div class="card-title">3D Skeleton  <span style="color:#3A5070; font-weight:400;">drag to rotate · scroll to zoom</span></div>
+        <div id="skeleton-container"></div>
+      </div>
+
+      <!-- Sensor Status -->
+      <div class="sensor-status-card">
+        <div class="card-title">Sensor Status  <span style="color:var(--text-dim);font-weight:400;">hover for values</span></div>
+        <div class="sensor-list">
+          <div class="sensor-row" data-idx="0">
+            <div class="dot" id="dot-0"></div>
+            <div class="sensor-name">S0 &nbsp;Pelvis</div>
+            <div class="sensor-w" id="sw-0">—</div>
+          </div>
+          <div class="sensor-row" data-idx="1">
+            <div class="dot" id="dot-1"></div>
+            <div class="sensor-name">S1 &nbsp;L.Thigh</div>
+            <div class="sensor-w" id="sw-1">—</div>
+          </div>
+          <div class="sensor-row" data-idx="2">
+            <div class="dot" id="dot-2"></div>
+            <div class="sensor-name">S2 &nbsp;R.Thigh</div>
+            <div class="sensor-w" id="sw-2">—</div>
+          </div>
+          <div class="sensor-row" data-idx="3">
+            <div class="dot" id="dot-3"></div>
+            <div class="sensor-name">S3 &nbsp;L.Calf</div>
+            <div class="sensor-w" id="sw-3">—</div>
+          </div>
+          <div class="sensor-row" data-idx="4">
+            <div class="dot" id="dot-4"></div>
+            <div class="sensor-name">S4 &nbsp;R.Calf</div>
+            <div class="sensor-w" id="sw-4">—</div>
+          </div>
+          <div class="sensor-row" data-idx="5">
+            <div class="dot" id="dot-5"></div>
+            <div class="sensor-name">S5 &nbsp;L.Foot</div>
+            <div class="sensor-w" id="sw-5">—</div>
+          </div>
+          <div class="sensor-row" data-idx="6">
+            <div class="dot" id="dot-6"></div>
+            <div class="sensor-name">S6 &nbsp;R.Foot</div>
+            <div class="sensor-w" id="sw-6">—</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /panel-left -->
+
+    <!-- ── Right Panel ────────────────────────────────────── -->
+    <div class="panel-right">
+
+      <!-- Live Joint Angle Chart -->
+      <div class="chart-card">
+        <div class="chart-tabs">
+          <div class="chart-tab active" data-joint="Hip">Hip</div>
+          <div class="chart-tab" data-joint="Knee">Knee</div>
+          <div class="chart-tab" data-joint="Ankle">Ankle</div>
+        </div>
+        <div id="chart-container" style="flex:1;"></div>
+      </div>
+
+      <!-- Current Angle Cards -->
+      <div class="angles-row">
+        <div class="angle-card" id="a-l-hip">
+          <div class="angle-label">L Hip</div>
+          <div class="angle-value" style="color:#4FC3F7;">0.0°</div>
+        </div>
+        <div class="angle-card" id="a-r-hip">
+          <div class="angle-label">R Hip</div>
+          <div class="angle-value" style="color:#FF8A65;">0.0°</div>
+        </div>
+        <div class="angle-card" id="a-l-knee">
+          <div class="angle-label">L Knee</div>
+          <div class="angle-value" style="color:#81C784;">0.0°</div>
+        </div>
+        <div class="angle-card" id="a-r-knee">
+          <div class="angle-label">R Knee</div>
+          <div class="angle-value" style="color:#F06292;">0.0°</div>
+        </div>
+        <div class="angle-card" id="a-l-ankle">
+          <div class="angle-label">L Ankle</div>
+          <div class="angle-value" style="color:#FFD54F;">0.0°</div>
+        </div>
+        <div class="angle-card" id="a-r-ankle">
+          <div class="angle-label">R Ankle</div>
+          <div class="angle-value" style="color:#CE93D8;">0.0°</div>
+        </div>
+        <div class="angle-card" id="a-pelvic">
+          <div class="angle-label">Pelvic Tilt</div>
+          <div class="angle-value" style="color:#7B8FA8;">0.0°</div>
+        </div>
+      </div>
+
+      <!-- Gait Parameter Cards -->
+      <div class="params-row">
+        <div class="param-card" id="p-cadence">
+          <div class="param-label">Cadence</div>
+          <div class="param-value">—</div>
+          <div class="param-unit">steps/min</div>
+        </div>
+        <div class="param-card" id="p-step-time">
+          <div class="param-label">Step Time</div>
+          <div class="param-value">—</div>
+          <div class="param-unit">seconds</div>
+        </div>
+        <div class="param-card" id="p-stride-l">
+          <div class="param-label">Stride L</div>
+          <div class="param-value">—</div>
+          <div class="param-unit">seconds</div>
+        </div>
+        <div class="param-card" id="p-stride-r">
+          <div class="param-label">Stride R</div>
+          <div class="param-value">—</div>
+          <div class="param-unit">seconds</div>
+        </div>
+        <div class="param-card" id="p-stance-l">
+          <div class="param-label">Stance L</div>
+          <div class="param-value">—</div>
+          <div class="param-unit">% cycle</div>
+        </div>
+        <div class="param-card" id="p-stance-r">
+          <div class="param-label">Stance R</div>
+          <div class="param-value">—</div>
+          <div class="param-unit">% cycle</div>
+        </div>
+        <div class="param-card" id="p-symmetry">
+          <div class="param-label">Symmetry</div>
+          <div class="param-value">—</div>
+          <div class="param-unit">% diff</div>
+        </div>
+        <div class="param-card" id="p-steps">
+          <div class="param-label">Steps</div>
+          <div class="param-value">0</div>
+          <div class="param-unit">total</div>
+        </div>
+      </div>
+
+    </div><!-- /panel-right -->
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════
+       FOOTER / CONTROL BAR
+       ═══════════════════════════════════════════════════════ -->
+  <footer>
+    <div class="footer-left">
+      <button class="btn btn-accent btn-record" id="btn-start">
+        ● Start Session
+      </button>
+      <button class="btn btn-danger" id="btn-stop" disabled>
+        ■ Stop Session
+      </button>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div id="flags-badge" class="flags-badge" style="display:none;"></div>
+    </div>
+
+    <div class="footer-right">
+      <button class="btn btn-ghost" id="btn-csv">
+        ↓ Save CSV
+      </button>
+      <button class="btn btn-primary" id="btn-report">
+        ⎙ Generate Report
+      </button>
+    </div>
+  </footer>
+
+</div><!-- /app -->
+
+<!-- ═══════════════════════════════════════════════════════
+     PATIENT INFO MODAL
+     ═══════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="patient-modal">
+  <div class="modal">
+    <h3>Patient Information</h3>
+
+    <label>Full Name</label>
+    <input type="text" id="pt-name" placeholder="e.g. John Smith">
+
+    <label>Patient ID</label>
+    <input type="text" id="pt-id" placeholder="e.g. P001">
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <div>
+        <label>Age</label>
+        <input type="text" id="pt-age" placeholder="e.g. 45">
+      </div>
+      <div>
+        <label>Clinician</label>
+        <input type="text" id="pt-clinician" placeholder="Dr. Name">
+      </div>
+    </div>
+
+    <label>Clinical Notes</label>
+    <textarea id="pt-notes" rows="2" placeholder="Observations, diagnosis, reason for assessment..."></textarea>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modal-cancel">Cancel</button>
+      <button class="btn btn-primary" id="modal-save">Save Patient</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast"></div>
+
+<!-- IMU Hover Tooltip -->
+<div id="imu-tooltip"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCRIPTS
+     ═══════════════════════════════════════════════════════ -->
+<!-- Three.js for 3D skeleton -->
+<script src="/static/js/vendor/three.min.js"></script>
+<!-- Plotly for charts -->
+<script src="/static/js/vendor/plotly-2.26.0.min.js"></script>
+<!-- Socket.IO client -->
+<script src="/static/js/vendor/socket.io.min.js"></script>
+<!-- App scripts -->
+<script src="/static/js/skeleton3d.js"></script>
+<script src="/static/js/dashboard.js"></script>
+
+</body>
+</html>
